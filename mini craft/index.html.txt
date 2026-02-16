@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Element Crafter</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #0f172a;
+    color: white;
+    text-align: center;
+    margin: 0;
+}
+
+h1 {
+    padding: 15px;
+}
+
+#counter {
+    margin-bottom: 10px;
+}
+
+#selected {
+    margin: 15px;
+    font-size: 18px;
+    color: #facc15;
+}
+
+#elements {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 10px;
+}
+
+.element {
+    background: #1e293b;
+    padding: 10px 14px;
+    margin: 6px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.element:hover {
+    background: #334155;
+}
+
+.selectedEl {
+    border: 2px solid #facc15;
+}
+
+#result {
+    margin: 15px;
+    font-size: 18px;
+    color: #22c55e;
+}
+
+button {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<h1>Element Crafter</h1>
+<div id="counter"></div>
+<div id="selected">Select 2 elements</div>
+<div id="result"></div>
+<button onclick="resetGame()">Reset</button>
+
+<div id="elements"></div>
+
+<script>
+
+const starters = ["Water", "Fire", "Earth", "Wind"];
+
+const recipes = {
+"Water+Fire":"Steam",
+"Earth+Water":"Plant",
+"Fire+Earth":"Lava",
+"Wind+Fire":"Smoke",
+"Plant+Fire":"Ash",
+"Water+Wind":"Wave",
+"Lava+Water":"Stone",
+"Stone+Fire":"Metal",
+"Metal+Fire":"Sword",
+"Sword+Fire":"Legend",
+"Plant+Water":"Tree",
+"Tree+Fire":"Charcoal",
+"Charcoal+Fire":"Coal",
+"Coal+Fire":"Diamond",
+"Diamond+Metal":"Crown",
+"Crown+Fire":"King",
+"King+Fire":"Dragon",
+"Dragon+Fire":"Phoenix",
+"Phoenix+Water":"Life",
+"Life+Earth":"Human",
+"Human+Fire":"Hero",
+"Hero+Dragon":"Slayer"
+};
+
+let elements = JSON.parse(localStorage.getItem("craftElements")) || starters;
+let selected = [];
+
+function save() {
+    localStorage.setItem("craftElements", JSON.stringify(elements));
+}
+
+function render() {
+    const container = document.getElementById("elements");
+    container.innerHTML = "";
+    elements.sort().forEach(el => {
+        const div = document.createElement("div");
+        div.className = "element";
+        div.innerText = el;
+        div.onclick = () => selectElement(el, div);
+        container.appendChild(div);
+    });
+    document.getElementById("counter").innerText =
+        "Discovered: " + elements.length;
+}
+
+function selectElement(name, div) {
+    if (selected.length < 2) {
+        selected.push(name);
+        div.classList.add("selectedEl");
+    }
+
+    if (selected.length === 2) {
+        combine();
+    }
+
+    document.getElementById("selected").innerText =
+        "Selected: " + selected.join(" + ");
+}
+
+function combine() {
+    const a = selected[0];
+    const b = selected[1];
+
+    const combo1 = a + "+" + b;
+    const combo2 = b + "+" + a;
+
+    const result = recipes[combo1] || recipes[combo2];
+
+    if (result) {
+        if (!elements.includes(result)) {
+            elements.push(result);
+            save();
+            document.getElementById("result").innerText =
+                "✨ NEW ELEMENT: " + result;
+        } else {
+            document.getElementById("result").innerText =
+                a + " + " + b + " = " + result;
+        }
+    } else {
+        document.getElementById("result").innerText =
+            "Nothing happened...";
+    }
+
+    selected = [];
+    render();
+    document.getElementById("selected").innerText = "Select 2 elements";
+}
+
+function resetGame() {
+    localStorage.removeItem("craftElements");
+    elements = [...starters];
+    selected = [];
+    render();
+    document.getElementById("result").innerText = "Game Reset!";
+}
+
+render();
+
+</script>
+</body>
+</html>
